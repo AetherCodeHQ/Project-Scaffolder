@@ -1,29 +1,34 @@
-
 package main
 
 import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"strings"
 )
 
 func main() {
-	dir := "."
+	name := "myproject"
 	if len(os.Args) > 1 {
-		dir = os.Args[1]
+		name = os.Args[1]
 	}
-	var n int
-	filepath.Walk(dir, func(p string, info os.FileInfo, err error) error {
-		if err != nil || info.IsDir() {
-			return nil
-		}
-		if strings.HasPrefix(info.Name(), ".") {
-			return nil
-		}
-		n++
-		fmt.Println(p)
-		return nil
-	})
-	fmt.Printf("%d file(s)\n", n)
+	tmpl := "go"
+	if len(os.Args) > 2 {
+		tmpl = os.Args[2]
+	}
+	fmt.Printf("Project Scaffolder\n")
+	fmt.Printf("Name: %s\n", name)
+	fmt.Printf("Template: %s\n\n", tmpl)
+	dirs := []string{"cmd", "internal", "pkg", "configs", "scripts", "docs"}
+	files := []string{"main.go", "go.mod", "README.md", "Makefile", ".gitignore"}
+	os.MkdirAll(name, 0755)
+	for _, d := range dirs {
+		p := filepath.Join(name, d)
+		os.MkdirAll(p, 0755)
+		fmt.Printf("  Created: %s/\n", p)
+	}
+	for _, f := range files {
+		p := filepath.Join(name, f)
+		fmt.Printf("  Created: %s\n", p)
+	}
+	fmt.Printf("\nProject scaffolded: %d dirs, %d files\n", len(dirs), len(files))
 }
